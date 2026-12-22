@@ -103,6 +103,7 @@ import com.android.settings.applications.AppStateLocaleBridge;
 import com.android.settings.applications.AppStateManageExternalStorageBridge;
 import com.android.settings.applications.AppStateMediaManagementAppsBridge;
 import com.android.settings.applications.AppStateNotificationBridge;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.applications.AppStateNotificationBridge.NotificationsSentState;
 import com.android.settings.applications.AppStateOverlayBridge;
 import com.android.settings.applications.AppStatePowerBridge;
@@ -1337,7 +1338,17 @@ public class ManageApplications extends InstrumentedFragment
             final AppFilter finalFilterObj = new CompoundFilter(filterObj,
                     ApplicationsState.FILTER_NOT_HIDE);
             ThreadUtils.postOnBackgroundThread(() -> {
-                mSession.rebuild(finalFilterObj, comparatorObj, false);
+                HiddenAppList hidden = new HiddenAppList(mContext);
+                AppFilter visible = new AppFilter() {
+                    @Override
+                    public void init() {}
+
+                    @Override
+                    public boolean filterApp(AppEntry entry) {
+                        return !hidden.contains(entry.info);
+                    }
+                };
+                mSession.rebuild(new CompoundFilter(finalFilterObj, visible), comparatorObj, false);
             });
         }
 

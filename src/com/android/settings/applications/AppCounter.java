@@ -26,16 +26,19 @@ import java.util.List;
 
 public abstract class AppCounter extends AsyncTask<Void, Void, Integer> {
 
+    private final Context mContext;
     protected final PackageManager mPm;
     protected final UserManager mUm;
 
     public AppCounter(Context context, PackageManager packageManager) {
+        mContext = context;
         mPm = packageManager;
         mUm = (UserManager) context.getSystemService(Context.USER_SERVICE);
     }
 
     @Override
     protected Integer doInBackground(Void... params) {
+        HiddenAppList hidden = new HiddenAppList(mContext);
         int count = 0;
         for (UserInfo user : mUm.getProfiles(UserHandle.myUserId())) {
             final List<ApplicationInfo> list =
@@ -44,7 +47,7 @@ public abstract class AppCounter extends AsyncTask<Void, Void, Integer> {
                             | (user.isAdmin() ? PackageManager.MATCH_ANY_USER : 0),
                             user.id);
             for (ApplicationInfo info : list) {
-                if (includeInCount(info)) {
+                if (!hidden.contains(info) && includeInCount(info)) {
                     count++;
                 }
             }

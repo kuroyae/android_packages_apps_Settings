@@ -122,10 +122,11 @@ public class RecentAppStatsMixin implements Comparator<UsageStats>, LifecycleObs
                         System.currentTimeMillis());
 
         final Map<String, UsageStats> map = new ArrayMap<>();
+        final HiddenAppList hidden = new HiddenAppList(mContext);
         final int statCount = mStats.size();
         for (int i = 0; i < statCount; i++) {
             final UsageStats pkgStats = mStats.get(i);
-            if (!shouldIncludePkgInRecents(pkgStats)) {
+            if (hidden.contains(pkgStats.getPackageName()) || !shouldIncludePkgInRecents(pkgStats)) {
                 continue;
             }
             final String pkgName = pkgStats.getPackageName();
