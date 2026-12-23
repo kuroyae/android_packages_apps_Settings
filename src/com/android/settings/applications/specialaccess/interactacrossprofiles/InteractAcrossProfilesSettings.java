@@ -40,6 +40,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppInfoBase;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.widget.EmptyTextSettings;
 import com.android.settingslib.search.SearchIndexable;
@@ -79,6 +80,8 @@ public class InteractAcrossProfilesSettings extends EmptyTextSettings {
 
         final ArrayList<Pair<ApplicationInfo, UserHandle>> crossProfileApps =
                 collectConfigurableApps(mPackageManager, mUserManager, mCrossProfileApps);
+        final HiddenAppList hidden = new HiddenAppList(getContext());
+        crossProfileApps.removeIf(app -> hidden.contains(app.first));
 
         final Context prefContext = getPrefContext();
         for (final Pair<ApplicationInfo, UserHandle> appData : crossProfileApps) {
@@ -186,8 +189,10 @@ public class InteractAcrossProfilesSettings extends EmptyTextSettings {
         }
         final ArrayList<Pair<ApplicationInfo, UserHandle>> apps =
                 collectConfigurableApps(packageManager, userManager, crossProfileApps);
+        final HiddenAppList hidden = new HiddenAppList(context);
         apps.removeIf(
-                app -> !InteractAcrossProfilesDetails.isInteractAcrossProfilesEnabled(
+                app -> hidden.contains(app.first)
+                        || !InteractAcrossProfilesDetails.isInteractAcrossProfilesEnabled(
                         context, app.first.packageName)
                         || !crossProfileApps.canConfigureInteractAcrossProfiles(
                                 app.first.packageName));

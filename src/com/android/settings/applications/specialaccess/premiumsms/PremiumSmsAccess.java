@@ -35,6 +35,7 @@ import com.android.settings.R;
 import com.android.settings.applications.AppStateBaseBridge.Callback;
 import com.android.settings.applications.AppStateSmsPremBridge;
 import com.android.settings.applications.AppStateSmsPremBridge.SmsState;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.widget.EmptyTextSettings;
@@ -136,8 +137,11 @@ public class PremiumSmsAccess extends EmptyTextSettings
         }
     }
 
-    private void updatePrefs(ArrayList<AppEntry> apps) {
-        if (apps == null) return;
+    private void updatePrefs(ArrayList<AppEntry> allApps) {
+        if (allApps == null) return;
+        final HiddenAppList hidden = new HiddenAppList(getContext());
+        final ArrayList<AppEntry> apps = new ArrayList<>(allApps);
+        apps.removeIf(entry -> hidden.contains(entry.info));
         final PreferenceScreen screen = getPreferenceScreen();
         screen.removeAll();
         screen.setOrderingAsAdded(true);

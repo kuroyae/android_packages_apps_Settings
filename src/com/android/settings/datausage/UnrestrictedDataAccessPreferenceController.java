@@ -26,6 +26,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppStateBaseBridge;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.overlay.FeatureFactory;
@@ -121,10 +122,13 @@ public class UnrestrictedDataAccessPreferenceController extends BasePreferenceCo
     }
 
     @Override
-    public void onRebuildComplete(ArrayList<AppEntry> apps) {
-        if (apps == null) {
+    public void onRebuildComplete(ArrayList<AppEntry> allApps) {
+        if (allApps == null) {
             return;
         }
+        final HiddenAppList hidden = new HiddenAppList(mContext);
+        final ArrayList<AppEntry> apps = new ArrayList<>(allApps);
+        apps.removeIf(entry -> hidden.contains(entry.info));
 
         // Preload top visible icons of app list.
         AppUtils.preloadTopIcons(mContext, apps,

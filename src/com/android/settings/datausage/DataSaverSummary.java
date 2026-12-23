@@ -27,6 +27,7 @@ import com.android.settings.R;
 import com.android.settings.SettingsActivity;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.applications.AppStateBaseBridge.Callback;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.datausage.DataSaverBackend.Listener;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.widget.SettingsMainSwitchBar;
@@ -146,12 +147,14 @@ public class DataSaverSummary extends SettingsPreferenceFragment
         if (!isAdded()) {
             return;
         }
+        final HiddenAppList hidden = new HiddenAppList(getContext());
         int count = 0;
         final ArrayList<AppEntry> allApps = mSession.getAllApps();
         final int N = allApps.size();
         for (int i = 0; i < N; i++) {
             final AppEntry entry = allApps.get(i);
-            if (!ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER.filterApp(entry)) {
+            if (!ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER.filterApp(entry)
+                    || hidden.contains(entry.info)) {
                 continue;
             }
             if (entry.extraInfo != null && ((AppStateDataUsageBridge.DataUsageState)

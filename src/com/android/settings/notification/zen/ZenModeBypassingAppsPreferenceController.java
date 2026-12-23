@@ -15,6 +15,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.settings.R;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settings.notification.NotificationBackend;
 import com.android.settingslib.applications.ApplicationsState;
@@ -107,8 +108,12 @@ public class ZenModeBypassingAppsPreferenceController extends AbstractZenModePre
             return;
         }
 
+        final HiddenAppList hidden = new HiddenAppList(mContext);
         Set<String> appsBypassingDnd = new ArraySet<>();
         for (ApplicationsState.AppEntry entry : apps) {
+            if (hidden.contains(entry.info)) {
+                continue;
+            }
             String pkg = entry.info.packageName;
             for (NotificationChannel channel : mNotificationBackend
                     .getNotificationChannelsBypassingDnd(pkg, entry.info.uid).getList()) {

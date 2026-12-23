@@ -38,6 +38,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppInfoBase;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.widget.EmptyTextSettings;
 import com.android.settingslib.search.SearchIndexable;
@@ -127,6 +128,8 @@ public class TurnScreenOnSettings extends EmptyTextSettings {
         // the screen on with a wake lock.
         final ArrayList<Pair<ApplicationInfo, Integer>> apps = collectTurnScreenOnApps(
                 UserHandle.myUserId());
+        final HiddenAppList hidden = new HiddenAppList(getContext());
+        apps.removeIf(app -> hidden.contains(app.first));
         apps.sort(new AppComparator(mPackageManager));
 
         // Rebuild the list of prefs

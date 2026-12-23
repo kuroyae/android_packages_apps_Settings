@@ -27,6 +27,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppInfoBase;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.applications.intentpicker.AppLaunchSettings;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settingslib.applications.AppUtils;
@@ -94,10 +95,13 @@ public class DomainAppPreferenceController extends BasePreferenceController impl
     }
 
     @Override
-    public void onRebuildComplete(ArrayList<AppEntry> apps) {
+    public void onRebuildComplete(ArrayList<AppEntry> allApps) {
         if (mContext == null) {
             return;
         }
+        final HiddenAppList hidden = new HiddenAppList(mContext);
+        final ArrayList<AppEntry> apps = new ArrayList<>(allApps);
+        apps.removeIf(entry -> hidden.contains(entry.info));
         // Preload top visible icons of app list.
         AppUtils.preloadTopIcons(mContext, apps,
                 mContext.getResources().getInteger(R.integer.config_num_visible_app_icons));

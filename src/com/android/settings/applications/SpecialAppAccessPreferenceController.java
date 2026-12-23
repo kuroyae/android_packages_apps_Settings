@@ -104,9 +104,11 @@ public class SpecialAppAccessPreferenceController extends BasePreferenceControll
         }
 
         final ArrayList<ApplicationsState.AppEntry> allApps = mSession.getAllApps();
+        final HiddenAppList hidden = new HiddenAppList(mContext);
         int count = 0;
         for (ApplicationsState.AppEntry entry : allApps) {
-            if (!ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER.filterApp(entry)) {
+            if (!ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER.filterApp(entry)
+                    || hidden.contains(entry.info)) {
                 continue;
             }
             if (entry.extraInfo instanceof DataUsageState
