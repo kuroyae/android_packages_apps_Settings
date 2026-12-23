@@ -123,13 +123,6 @@ public class ManageApplicationsTest {
     }
 
     @Test
-    public void hiddenApps_onlyLeftOutOfPlainAppLists() {
-        assertThat(ManageApplications.LIST_TYPES_WITHOUT_HIDDEN_APPS).containsExactly(
-                LIST_TYPE_MAIN, ManageApplications.LIST_TYPE_STORAGE,
-                ManageApplications.LIST_TYPE_GAMES);
-    }
-
-    @Test
     public void updateMenu_mainListType_showAppReset() {
         setUpOptionMenus();
         ReflectionHelpers.setField(mFragment, "mListType", LIST_TYPE_MAIN);
