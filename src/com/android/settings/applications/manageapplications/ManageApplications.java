@@ -242,6 +242,12 @@ public class ManageApplications extends InstrumentedFragment
             LIST_TYPE_MAIN,
             LIST_TYPE_STORAGE));
 
+    // Plain app listings that leave out apps hidden by AppLock. Permission and special access
+    // lists must keep showing them, otherwise their grants could not be reviewed or revoked.
+    @VisibleForTesting
+    static final Set<Integer> LIST_TYPES_WITHOUT_HIDDEN_APPS = new ArraySet<>(Arrays.asList(
+            LIST_TYPE_MAIN, LIST_TYPE_STORAGE, LIST_TYPE_GAMES));
+
     @VisibleForTesting
     View mSpinnerHeader;
     @VisibleForTesting
@@ -1337,7 +1343,13 @@ public class ManageApplications extends InstrumentedFragment
 
             final AppFilter finalFilterObj = new CompoundFilter(filterObj,
                     ApplicationsState.FILTER_NOT_HIDE);
+            final boolean skipHiddenApps =
+                    LIST_TYPES_WITHOUT_HIDDEN_APPS.contains(mManageApplications.mListType);
             ThreadUtils.postOnBackgroundThread(() -> {
+                if (!skipHiddenApps) {
+                    mSession.rebuild(finalFilterObj, comparatorObj, false);
+                    return;
+                }
                 HiddenAppList hidden = new HiddenAppList(mContext);
                 AppFilter visible = new AppFilter() {
                     @Override
