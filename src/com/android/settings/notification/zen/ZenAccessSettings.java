@@ -34,6 +34,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppInfoBase;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.applications.specialaccess.zenaccess.ZenAccessController;
 import com.android.settings.applications.specialaccess.zenaccess.ZenAccessDetails;
 import com.android.settings.applications.specialaccess.zenaccess.ZenAccessSettingObserverMixin;
@@ -108,8 +109,9 @@ public class ZenAccessSettings extends EmptyTextSettings implements
         if (!requesting.isEmpty()) {
             final List<ApplicationInfo> installed = mPkgMan.getInstalledApplications(0);
             if (installed != null) {
+                final HiddenAppList hidden = new HiddenAppList(mContext);
                 for (ApplicationInfo app : installed) {
-                    if (requesting.contains(app.packageName)) {
+                    if (requesting.contains(app.packageName) && !hidden.contains(app)) {
                         apps.add(app);
                     }
                 }

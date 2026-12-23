@@ -45,6 +45,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.android.internal.util.arrow.cutout.CutoutFullscreenController
 
 import com.android.settings.R
+import com.android.settings.applications.HiddenAppList
 
 import com.google.android.material.appbar.AppBarLayout
 
@@ -71,7 +72,9 @@ class DisplayCutoutForceFullscreenSettings: Fragment(R.layout.cutout_force_fulls
         appBarLayout = requireActivity().findViewById(R.id.app_bar)
         activityManager = requireContext().getSystemService(ActivityManager::class.java)
         packageManager = requireContext().packageManager
+        val hidden = HiddenAppList(requireContext())
         packageList = packageManager.getInstalledPackages(0)
+            .filterNot { hidden.contains(it.applicationInfo) }
         cutoutForceFullscreenSettings = CutoutFullscreenController(requireContext());
     }
 

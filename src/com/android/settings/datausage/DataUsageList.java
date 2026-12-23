@@ -56,6 +56,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 
 import com.android.settings.R;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.datausage.CycleAdapter.SpinnerInterface;
 import com.android.settings.network.MobileDataEnabledListener;
@@ -413,6 +414,7 @@ public class DataUsageList extends DataUsageBaseFragment
         final UserManager userManager = UserManager.get(getContext());
         final List<UserHandle> profiles = userManager.getUserProfiles();
         final SparseArray<AppItem> knownItems = new SparseArray<AppItem>();
+        final HiddenAppList hidden = new HiddenAppList(getContext());
 
         final Bucket bucket = new Bucket();
         while (stats.hasNextBucket() && stats.getNextBucket(bucket)) {
@@ -456,6 +458,9 @@ public class DataUsageList extends DataUsageBaseFragment
                 collapseKey = android.os.Process.SYSTEM_UID;
                 category = AppItem.CATEGORY_APP;
             }
+            if (category == AppItem.CATEGORY_APP && hidden.containsUid(collapseKey)) {
+                continue;
+            }
             largest = accumulate(collapseKey, knownItems, bucket, category, items, largest);
         }
         stats.close();
@@ -464,7 +469,8 @@ public class DataUsageList extends DataUsageBaseFragment
         for (int i = 0; i < restrictedUidsMax; ++i) {
             final int uid = restrictedUids[i];
             // Only splice in restricted state for current user or managed users
-            if (!profiles.contains(new UserHandle(UserHandle.getUserId(uid)))) {
+            if (!profiles.contains(new UserHandle(UserHandle.getUserId(uid)))
+                    || hidden.containsUid(uid)) {
                 continue;
             }
 

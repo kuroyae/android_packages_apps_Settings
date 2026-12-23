@@ -39,6 +39,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.applications.AppInfoBase;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.widget.EmptyTextSettings;
 import com.android.settingslib.search.SearchIndexable;
@@ -148,6 +149,8 @@ public class PictureInPictureSettings extends EmptyTextSettings {
         // declare that they support picture-in-picture
         final ArrayList<Pair<ApplicationInfo, Integer>> pipApps =
                 collectPipApps(UserHandle.myUserId());
+        final HiddenAppList hidden = new HiddenAppList(mContext);
+        pipApps.removeIf(app -> hidden.contains(app.first));
         Collections.sort(pipApps, new AppComparator(mPackageManager));
 
         // Rebuild the list of prefs

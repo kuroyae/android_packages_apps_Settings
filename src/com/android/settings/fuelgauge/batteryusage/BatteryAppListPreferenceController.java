@@ -45,6 +45,7 @@ import androidx.preference.PreferenceScreen;
 import com.android.internal.os.PowerProfile;
 import com.android.settings.R;
 import com.android.settings.SettingsActivity;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.core.InstrumentedPreferenceFragment;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settings.fuelgauge.AdvancedPowerUsageDetail;
@@ -234,9 +235,13 @@ public class BatteryAppListPreferenceController extends AbstractPreferenceContro
             final List<BatteryEntry> usageList =
                     getCoalescedUsageList(showAllApps, /*loadDataInBackground=*/ true);
             final double totalPower = batteryUsageStats.getConsumedPower();
+            final HiddenAppList hidden = new HiddenAppList(mContext);
             final int numSippers = usageList.size();
             for (int i = 0; i < numSippers; i++) {
                 final BatteryEntry entry = usageList.get(i);
+                if (hidden.containsUid(entry.getUid())) {
+                    continue;
+                }
 
                 final double percentOfTotal = mBatteryUtils.calculateBatteryPercent(
                         entry.getConsumedPower(), totalPower, dischargePercentage);

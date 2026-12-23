@@ -41,6 +41,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
 import com.android.settings.SettingsActivity;
+import com.android.settings.applications.HiddenAppList;
 import com.android.settings.core.InstrumentedPreferenceFragment;
 import com.android.settings.core.PreferenceControllerMixin;
 import com.android.settings.fuelgauge.AdvancedPowerUsageDetail;
@@ -491,8 +492,13 @@ public class BatteryChartPreferenceController extends AbstractPreferenceControll
         if (mAppListPrefGroup == null || entries.isEmpty()) {
             return;
         }
+        final HiddenAppList hidden = new HiddenAppList(mPrefContext);
         int prefIndex = mAppListPrefGroup.getPreferenceCount();
         for (BatteryDiffEntry entry : entries) {
+            if (entry.mBatteryHistEntry.isAppEntry()
+                    && hidden.containsUid((int) entry.mBatteryHistEntry.mUid)) {
+                continue;
+            }
             boolean isAdded = false;
             final String appLabel = entry.getAppLabel();
             final Drawable appIcon = entry.getAppIcon();
